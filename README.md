@@ -1,15 +1,15 @@
-#Automated Multi-Agent Data Pipeline & Analytics System
+# Automated Multi-Agent Data Pipeline & Analytics System
 
 Um pipeline autônomo de dados alimentado por Sistemas Multi-Agentes, projetado para extrair, limpar, transformar e visualizar dados provenientes de fontes heterogêneas (SQL/NoSQL, Google Sheets, Webhooks, arquivos Excel e Google Drive) com entrega direta de relatórios visuais por e-mail.
 
-🎯 #Visão Geral
+🎯 # Visão Geral
 
 Este projeto demonstra a construção de um ecossistema inteligente e adaptável capaz de lidar com a rotina completa de um Analista de Dados. O sistema automatiza o fluxo desde a ingestão de dados não estruturados ou brutos até a consolidação de insights estratégicos em gráficos intuitivos.
 
 FLUXO:
 [Fontes de Dados] → (Agente Analista de Dados) → [Dados Limpos & Padronizados] → (Agente de Visualização) → [Relatório Visual por E-mail]
 
-🚀 #Arquitetura e Funcionamento dos Agentes
+🚀 # Arquitetura e Funcionamento dos Agentes
 
 O pipeline opera por meio de uma arquitetura baseada em divisão de papéis (Role-Based Multi-Agent System):
 
