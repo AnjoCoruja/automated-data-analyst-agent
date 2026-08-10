@@ -1,5 +1,14 @@
-# Automated Multi-Agent Data Pipeline & Analytics System
+<div align="center">
 
+# 🤖 Automated Multi-Agent Data Pipeline & Analytics System
+
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)
+![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Concluído-brightgreen?style=for-the-badge)
+
+</div>
+4.
 Um pipeline autônomo de dados alimentado por Sistemas Multi-Agentes, projetado para extrair, limpar, transformar e visualizar dados provenientes de fontes heterogêneas (SQL/NoSQL, Google Sheets, Webhooks, arquivos Excel e Google Drive) com entrega direta de relatórios visuais por e-mail.
 
 🎯 # Visão Geral
