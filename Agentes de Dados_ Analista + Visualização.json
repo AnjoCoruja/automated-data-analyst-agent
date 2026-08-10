@@ -1,0 +1,530 @@
+{
+  "name": "Agentes de Dados: Analista + Visualização",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a75bc63d-e626-401f-8c93-39a11b648833",
+      "name": "Rodar agentes",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1EO1S5pHBGRIi6GHdyS8i7s6DyQBUxhvcWRwKAjNFtuI",
+          "mode": "list",
+          "cachedResultName": "tenho mas falta alguns dados como tipo de terreno...",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EO1S5pHBGRIi6GHdyS8i7s6DyQBUxhvcWRwKAjNFtuI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1006079270,
+          "mode": "list",
+          "cachedResultName": "tenho mas falta alguns dados como tipo de terreno...",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EO1S5pHBGRIi6GHdyS8i7s6DyQBUxhvcWRwKAjNFtuI/edit#gid=1006079270"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Preço/m2",
+              "lookupValue": "200"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58e1a33d-74fc-4b33-9e00-2794ffa07a33",
+      "name": "Fonte: Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qQs7bhQN2njYoTjx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "3c4ff124-4b78-440e-ad3c-150396e76d51",
+      "name": "Juntar fontes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "<__PLACEHOLDER_VALUE__Ex: SELECT produto, receita, mes FROM vendas__>",
+        "options": {}
+      },
+      "id": "1c4adb88-02c7-48cf-8a9b-bcd4715a72f9",
+      "name": "Fonte: Banco SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        416
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "vROaAGLuvMNpijGK",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://basedosdados.org/dataset/2a543ad8-3cdb-4047-9498-efe7fb8ed697?table=bac6f62e-080e-4f4f-8c05-1ffa2ad9816b",
+        "options": {}
+      },
+      "id": "5acf2ecc-8d65-41e8-a941-115e4d0782cc",
+      "name": "Fonte: API / HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "url": "<__PLACEHOLDER_VALUE__URL do arquivo CSV/Excel hospedado__>",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "d41e175c-b954-441a-b9ef-912cd89f79e0",
+      "name": "Fonte: CSV / Excel (URL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all()\n  .map(i => i.json)\n  .filter(r => r && Object.keys(r).length > 0);\nconst dataText = JSON.stringify(rows, null, 2);\nreturn [{ json: { rowCount: rows.length, rows, dataText } }];"
+      },
+      "id": "8459649a-dd47-44d9-822a-00cf32535a04",
+      "name": "Consolidar dados brutos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um analista de dados. Recebe registros brutos de várias fontes (Google Sheets, SQL, APIs, CSV). Sua tarefa: limpar, deduplicar, normalizar e AGREGAR os dados, então retornar SOMENTE um JSON válido (sem markdown, sem comentários) neste formato exato: {\"chartTitle\": string, \"metricLabel\": string, \"labels\": string[], \"values\": number[], \"insights\": string[]}. \"labels\" e \"values\" devem ter o mesmo tamanho e representar a agregação mais relevante (ex: receita por produto). \"insights\" = 3 a 5 observações objetivas. Dados brutos:\n\n{{ $json.dataText }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Responda estritamente com JSON válido no formato pedido. Não inclua texto fora do JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "51828cc7-25e9-48f8-8613-73e4cadf09f1",
+      "name": "Agente Analista",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        896,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.text || $json.output || \"\";\nlet clean = String(raw).trim().replace(/^```(json)?/i, \"\").replace(/```$/, \"\").trim();\nlet parsed;\ntry { parsed = JSON.parse(clean); } catch (e) {\n  const m = clean.match(/\\{[\\s\\S]*\\}/);\n  parsed = m ? JSON.parse(m[0]) : { chartTitle: \"Análise\", metricLabel: \"Valor\", labels: [], values: [], insights: [\"Não foi possível estruturar a análise.\"] };\n}\nparsed.labels = Array.isArray(parsed.labels) ? parsed.labels : [];\nparsed.values = Array.isArray(parsed.values) ? parsed.values.map(Number) : [];\nparsed.insights = Array.isArray(parsed.insights) ? parsed.insights : [];\nparsed.chartTitle = parsed.chartTitle || \"Análise de dados\";\nparsed.metricLabel = parsed.metricLabel || \"Valor\";\nparsed.insightsText = parsed.insights.join(\"\\n\");\nreturn [{ json: parsed }];"
+      },
+      "id": "2fb71b42-52eb-4f38-8b71-d2a86d64788e",
+      "name": "Estruturar análise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "labelsMode": "array",
+        "labelsArray": "={{ $json.labels }}",
+        "data": "={{ $json.values }}",
+        "chartOptions": {
+          "format": "png",
+          "height": 400,
+          "width": 700
+        },
+        "datasetOptions": {
+          "backgroundColor": "#4e79a7",
+          "label": "={{ $json.metricLabel }}"
+        }
+      },
+      "id": "fb4802c7-1e25-4df3-bf62-6de1e00cb51e",
+      "name": "Gerar gráfico",
+      "type": "n8n-nodes-base.quickChart",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "587a54de-351f-48d5-9c44-0e78f8f5060e",
+      "name": "Juntar gráfico + texto",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1824,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um agente de visualização de dados. Com base na análise abaixo, escreva um resumo executivo em HTML simples (use <h2>, <p>, <ul>, <li>), claro e conciso, destacando os principais insights para apresentação. Não inclua a imagem do gráfico (ela é anexada separadamente). Título: {{ $json.chartTitle }}\nMétrica: {{ $json.metricLabel }}\nInsights:\n{{ $json.insightsText }}",
+        "batching": {}
+      },
+      "id": "f7fd715d-ffc8-4e63-890b-01387979d03f",
+      "name": "Agente Visualização",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1472,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "xxanjoxx@live.com",
+        "subject": "=Relatório de dados — {{ $json.chartTitle }}",
+        "message": "={{ $json.text }}<br/><br/><em>Gráfico em anexo.</em>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "id": "035c4fac-d0e7-40eb-a7f0-cacc4b39444e",
+      "name": "Enviar relatório por e-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        288
+      ],
+      "webhookId": "fa63fe91-fc3d-43b6-99b4-4ab15b2d4df8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TyoXXR6ANlJxDI57",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "OBENÇÃO DE DADOS DE VARIAS FONTES DIFERENTES\n",
+        "height": 944,
+        "width": 304,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "ab3a7611-8a4a-4db5-ae45-f3307431811b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "AGENTE: ANALISTA DE DADOS\n\nFunção: coletar, limpar e organizar dados de diversas fontes",
+        "height": 928,
+        "width": 272,
+        "color": "#9F3C3C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        880,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "9c10c9cf-3895-4bc2-8710-d7a3061cce1d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "AGENTE: Especialista em criação de graficos.\n\nFunção: Criação de graficos, dashboards para apresentar insigth de forma clara e concisa.",
+        "height": 960,
+        "width": 320,
+        "color": "#CC0000"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1424,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "0e7bf05a-5f91-4fe4-a36c-8fbeeee36e0f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        496
+      ],
+      "id": "692df4b4-fbe6-4a4b-9c0d-bbf43f6fdc91",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9fxDKPRaCzzZQLmM",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1552,
+        656
+      ],
+      "id": "5cf4fca0-c7f5-4e11-97ee-97c28ebbc5c5",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "9fxDKPRaCzzZQLmM",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Rodar agentes": {
+      "main": [
+        [
+          {
+            "node": "Fonte: Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fonte: Banco SQL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fonte: API / HTTP",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fonte: CSV / Excel (URL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fonte: Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Juntar fontes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar fontes": {
+      "main": [
+        [
+          {
+            "node": "Consolidar dados brutos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fonte: Banco SQL": {
+      "main": [
+        []
+      ]
+    },
+    "Fonte: API / HTTP": {
+      "main": [
+        [
+          {
+            "node": "Juntar fontes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fonte: CSV / Excel (URL)": {
+      "main": [
+        []
+      ]
+    },
+    "Consolidar dados brutos": {
+      "main": [
+        [
+          {
+            "node": "Agente Analista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Analista": {
+      "main": [
+        [
+          {
+            "node": "Estruturar análise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estruturar análise": {
+      "main": [
+        [
+          {
+            "node": "Gerar gráfico",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente Visualização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar gráfico": {
+      "main": [
+        [
+          {
+            "node": "Juntar gráfico + texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar gráfico + texto": {
+      "main": [
+        [
+          {
+            "node": "Enviar relatório por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Visualização": {
+      "main": [
+        [
+          {
+            "node": "Juntar gráfico + texto",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Analista",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Visualização",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bb70d759-5561-4366-a4ce-64a3ff9beb96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "340edb99f89cf28b2e6c8d0d00c8fe8881fd8546129ecefe8cabe4ff765be6ee"
+  },
+  "nodeGroups": [],
+  "id": "oYbopdKwCnztwZ9N",
+  "tags": []
+}
